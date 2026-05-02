@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>撮影予約フォーム | Me-kun Photography</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --terra: #C4845A;
+      --terra-dark: #A86840;
+      --bg: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --text: #2C2320;
+      --text-sub: #7A6A60;
+      --border: rgba(196,132,90,0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 400;
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 48px 20px 32px;
+    }
+    .header-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      color: var(--text);
+    }
+    .header-tagline {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.14em;
+      margin-top: 6px;
+    }
+    .header-rule {
+      width: 36px;
+      height: 1px;
+      background: var(--terra);
+      opacity: 0.5;
+      margin: 14px auto 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 0.5px solid var(--border);
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px 28px 36px;
+    }
+    @media (max-width: 600px) {
+      .card { margin: 0 16px; padding: 24px 20px 32px; }
+    }
+
+    .intro {
+      border-left: 2px solid var(--terra);
+      background: rgba(196,132,90,0.05);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 2;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--terra);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 28px 0 18px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--border);
+    }
+
+    .field { margin-bottom: 20px; }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+      line-height: 1.6;
+    }
+    label.field-label .req { color: var(--terra); margin-left: 3px; font-size: 12px; }
+    label.field-label .hint {
+      display: block;
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 300;
+      margin-top: 2px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 0.5px solid rgba(122,106,96,0.35);
+      border-radius: 4px;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #FDFCFB;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6A60' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--terra);
+      box-shadow: 0 0 0 3px rgba(196,132,90,0.12);
+    }
+    textarea { min-height: 96px; resize: vertical; line-height: 1.8; }
+
+    .choices { display: flex; flex-direction: column; gap: 9px; }
+    .choice-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .choice-row input[type="radio"],
+    .choice-row input[type="checkbox"] {
+      accent-color: var(--terra);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .choice-row span { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+    .field-error {
+      font-size: 11px;
+      color: #C0392B;
+      margin-top: 4px;
+      display: none;
+    }
+    .has-error input,
+    .has-error select,
+    .has-error textarea {
+      border-color: #C0392B !important;
+    }
+
+    .submit-area { margin-top: 28px; text-align: center; }
+    .btn-submit {
+      display: inline-block;
+      width: 100%;
+      max-width: 300px;
+      padding: 15px 20px;
+      background: var(--terra);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover { background: var(--terra-dark); }
+    .btn-submit:active { transform: scale(0.99); }
+    .form-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 14px;
+      line-height: 2;
+    }
+
+    /* ===== サンクス画面 ===== */
+    #thankyou {
+      display: none;
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+    .ty-ornament {
+      font-size: 28px;
+      color: var(--terra);
+      opacity: 0.45;
+      margin-bottom: 16px;
+    }
+    .ty-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .ty-body {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 2.2;
+      margin-bottom: 28px;
+    }
+    .ty-divider {
+      width: 36px;
+      height: 1px;
+      background: var(--terra);
+      opacity: 0.4;
+      margin: 0 auto 24px;
+    }
+    .ty-line-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    .btn-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #06C755;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 14px 32px;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+      width: 100%;
+      max-width: 280px;
+    }
+    .btn-line:hover { background: #05b34c; }
+    .btn-line:active { transform: scale(0.99); }
+    .ty-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 14px;
+      line-height: 1.9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-en">Me-kun Photography</div>
+    <div class="header-tagline">よりそう、のこす、かわらない愛。</div>
+    <div class="header-rule"></div>
+  </div>
+
+  <div class="card">
+
+    <!-- ▼ Formspree の YOUR_FORM_ID を差し替えてください ▼ -->
+    <form id="bookingForm" action="https://formspree.io/f/xjglkdlr" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="【撮影予約】新しいお申し込みがありました">
+      <input type="hidden" name="utm_source" value="instagram">
+
+      <div class="intro">
+        以下のフォームにご記入のうえ、お申し込みください。<br>
+        送信後にLINEのご案内をいたします。LINEにてご予約を確定いたします。<br>
+        （ご返信に4〜5日ほどいただく場合がございます）<br>
+        候補日は多いほどスムーズにご調整できます。第3希望以降は備考欄へどうぞ。
+      </div>
+
+      <!-- ===== CONTACT ===== -->
+      <div class="section-title">contact</div>
+
+      <div class="field" id="f-email">
+        <label class="field-label" for="email">
+          メールアドレス<span class="req">*</span>
+        </label>
+        <input type="email" id="email" name="email" placeholder="example@mail.com" autocomplete="email">
+        <div class="field-error" id="err-email">メールアドレスを入力してください</div>
+      </div>
+
+      <div class="field" id="f-name">
+        <label class="field-label" for="name">
+          代表者のお名前<span class="req">*</span>
+        </label>
+        <input type="text" id="name" name="name" placeholder="山田 花子" autocomplete="name">
+        <div class="field-error" id="err-name">お名前を入力してください</div>
+      </div>
+
+      <!-- ===== SHOOTING ===== -->
+      <div class="section-title">shooting</div>
+
+      <div class="field" id="f-type">
+        <label class="field-label">撮影内容<span class="req">*</span></label>
+        <div class="choices">
+          <label class="choice-row"><input type="radio" name="shoot_type" value="七五三"><span>七五三</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="お宮参り"><span>お宮参り</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="ウェディング"><span>ウェディング</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="ニューボーン"><span>ニューボーン</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="バースデー"><span>バースデー</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="家族撮影（お参り以外）"><span>家族撮影（お参り以外）</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="事業用撮影"><span>事業用撮影</span></label>
+          <label class="choice-row"><input type="radio" name="shoot_type" value="その他"><span>その他</span></label>
+        </div>
+        <div class="field-error" id="err-type">撮影内容を選択してください</div>
+      </div>
+
+      <div class="field" id="f-date1">
+        <label class="field-label" for="date1">撮影の第1希望日<span class="req">*</span></label>
+        <input type="date" id="date1" name="date1">
+        <div class="field-error" id="err-date1">第1希望日を選択してください</div>
+      </div>
+
+      <div class="field" id="f-time1">
+        <label class="field-label" for="time1">
+          第1希望日の開始時刻<span class="req">*</span>
+        </label>
+        <select id="time1" name="time1">
+          <option value="">時刻を選択してください</option>
+        </select>
+        <div class="field-error" id="err-time1">開始時刻を選択してください</div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="date2">
+          撮影の第2希望日
+          <span class="hint">第1希望日が難しい場合に備えてご入力いただけるとスムーズです（任意）</span>
+        </label>
+        <input type="date" id="date2" name="date2">
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="time2">
+          第2希望日の開始時刻
+          <span class="hint">任意</span>
+        </label>
+        <select id="time2" name="time2">
+          <option value="">時刻を選択してください</option>
+        </select>
+      </div>
+
+      <div class="field" id="f-place">
+        <label class="field-label" for="place">
+          撮影場所<span class="req">*</span>
+          <span class="hint">未定の場合は大まかなエリアをご記入ください（例：大阪市内 / ○○駅周辺 / 神戸のスタジオ）</span>
+        </label>
+        <input type="text" id="place" name="place" placeholder="大阪市内">
+        <div class="field-error" id="err-place">撮影場所またはエリアを入力してください</div>
+      </div>
+
+      <!-- ===== REMARKS ===== -->
+      <div class="section-title">remarks</div>
+
+      <div class="field">
+        <label class="field-label" for="remarks">
+          その他ご要望・ご質問
+          <span class="hint">お支度撮影を希望される場合は「お支度撮影希望」とご記入ください</span>
+        </label>
+        <textarea id="remarks" name="remarks" placeholder="自由にご記入ください"></textarea>
+      </div>
+
+      <div class="submit-area">
+        <button type="submit" class="btn-submit">申し込む</button>
+        <div class="form-note">
+          送信後、LINEへのご案内をいたします。<br>
+          パスワード等の個人情報はご入力いただかないようお願いいたします。
+        </div>
+      </div>
+    </form>
+
+    <!-- ===== サンクス画面 ===== -->
+    <div id="thankyou">
+      <div class="ty-ornament">✦</div>
+      <div class="ty-title">お申し込みありがとうございます</div>
+      <div class="ty-body">
+        内容を確認のうえ、4〜5日以内にご連絡いたします。<br>
+        ご予約の確定はLINEにてご案内いたします。<br>
+        下のボタンからLINEの友だち追加をお願いします。
+      </div>
+      <div class="ty-divider"></div>
+      <div class="ty-line-label">LINE で予約を完了する</div>
+      <a href="https://lin.ee/NkyGUOI" class="btn-line" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.477 2 2 6.065 2 11.08c0 4.535 3.584 8.332 8.438 9.01.328.07.775.217.888.498.102.254.067.653.033.91l-.144.865c-.044.257-.203 1.004.88.547 1.083-.456 5.846-3.44 7.976-5.893C21.37 15.29 22 13.273 22 11.08 22 6.065 17.523 2 12 2z"/>
+        </svg>
+        LINE で友だち追加
+      </a>
+      <div class="ty-note">
+        すでに友だち追加済みの方はそのままメッセージをお送りください。
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function buildTimeOptions(selectEl) {
+      for (let h = 7; h <= 20; h++) {
+        ['00', '30'].forEach(m => {
+          if (h === 20 && m === '30') return;
+          const opt = document.createElement('option');
+          opt.value = `${String(h).padStart(2,'0')}:${m}`;
+          opt.textContent = `${String(h).padStart(2,'0')}:${m}`;
+          selectEl.appendChild(opt);
+        });
+      }
+    }
+    buildTimeOptions(document.getElementById('time1'));
+    buildTimeOptions(document.getElementById('time2'));
+
+    function validate() {
+      let ok = true;
+
+      function checkText(id, errId) {
+        const el = document.getElementById(id);
+        const err = document.getElementById(errId);
+        const wrap = document.getElementById('f-' + id);
+        if (!el.value.trim()) {
+          err.style.display = 'block';
+          if (wrap) wrap.classList.add('has-error');
+          ok = false;
+        } else {
+          err.style.display = 'none';
+          if (wrap) wrap.classList.remove('has-error');
+        }
+      }
+
+      function checkEmail() {
+        const el = document.getElementById('email');
+        const err = document.getElementById('err-email');
+        const wrap = document.getElementById('f-email');
+        const valid = el.value.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
+        if (!valid) {
+          err.style.display = 'block';
+          if (wrap) wrap.classList.add('has-error');
+          ok = false;
+        } else {
+          err.style.display = 'none';
+          if (wrap) wrap.classList.remove('has-error');
+        }
+      }
+
+      function checkRadio(name, errId) {
+        const checked = document.querySelector('input[name="' + name + '"]:checked');
+        const err = document.getElementById(errId);
+        if (!checked) { err.style.display = 'block'; ok = false; }
+        else { err.style.display = 'none'; }
+      }
+
+      function checkSelect(id, errId) {
+        const el = document.getElementById(id);
+        const err = document.getElementById(errId);
+        const wrap = document.getElementById('f-' + id);
+        if (!el.value) {
+          err.style.display = 'block';
+          if (wrap) wrap.classList.add('has-error');
+          ok = false;
+        } else {
+          err.style.display = 'none';
+          if (wrap) wrap.classList.remove('has-error');
+        }
+      }
+
+      checkEmail();
+      checkText('name', 'err-name');
+      checkRadio('shoot_type', 'err-type');
+      checkText('date1', 'err-date1');
+      checkSelect('time1', 'err-time1');
+      checkText('place', 'err-place');
+      return ok;
+    }
+
+    const form = document.getElementById('bookingForm');
+    const thankyou = document.getElementById('thankyou');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (!validate()) {
+        const firstErr = document.querySelector('.field-error[style*="block"]');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const btn = form.querySelector('.btn-submit');
+      btn.textContent = '送信中…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          form.style.display = 'none';
+          thankyou.style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          btn.textContent = '申し込む';
+          btn.disabled = false;
+          alert('送信に失敗しました。時間をおいて再度お試しください。');
+        }
+      } catch(err) {
+        btn.textContent = '申し込む';
+        btn.disabled = false;
+        alert('通信エラーが発生しました。時間をおいて再度お試しください。');
+      }
+    });
+  </script>
+
+</body>
+</html>
